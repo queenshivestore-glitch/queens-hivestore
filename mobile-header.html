@@ -1,0 +1,223 @@
+<!--
+  Queen's Hivestore : en-tête mobile + menu latéral en accordéon.
+  À coller dans Wix : Paramètres > Code personnalisé, « Body - fin », toutes les pages.
+  Mobile uniquement. Pour revenir à l'ancien en-tête, désactiver ce code.
+  Pour modifier le menu, éditer MENU.
+-->
+<style>
+  /* Commandes d'origine remplacées : menu, logo, recherche, panier. */
+  .qhs-mh #SITE_HEADER :is(#MENU_AS_CONTAINER_TOGGLE, #comp-lmlsfzh1, #comp-mt1fzwi4, #comp-mmv3tu52) { visibility:hidden !important; }
+</style>
+<script>
+(() => {
+  if (!document.body.classList.contains('device-mobile-optimized') || customElements.get('qhs-mobile-header')) return;
+
+  const MENU = [
+    {
+      label: 'Nos produits',
+      open: true,
+      items: [
+        { label: 'Toute la boutique', url: '/category/all-products' },
+        { label: 'Nos coups de cœur', url: '/category/nos-coups-de-coeur' },
+        { label: 'Meilleures ventes', url: '/category/meilleures-ventes' },
+        { label: 'Gamme de miel', url: '/category/gamme-de-miel' },
+        { label: 'Gamme amlou', url: '/category/gamme-amlou' },
+        { label: 'Trésors de la ruche', url: '/category/tresors-de-la-ruche' },
+        { label: 'Packs', url: '/category/coffrets-et-pack' },
+      ],
+    },
+    {
+      label: 'Notre ruche',
+      items: [
+        { label: 'Notre histoire', url: '/notre-histoire' },
+        { label: 'Nos ruchers', url: '/nos-ruchers' },
+      ],
+    },
+    {
+      label: 'Aide',
+      items: [
+        { label: 'Questions fréquentes', url: '/faq' },
+        { label: 'Contactez-nous', url: '/contactez-nous' },
+      ],
+    },
+    { label: 'Quel miel choisir ?', url: '/quel-miel-choisir' },
+    { label: 'Blog', url: '/blog' },
+    { label: 'Coffrets cadeaux', url: '/category/coffrets-cadeaux', accent: true },
+  ];
+
+  const BRAND = 'Queen’s Hivestore';
+  const FONTS =
+    'https://fonts.googleapis.com/css2?family=Gelasio:wght@600&family=Jost:wght@400;500&display=swap';
+
+  const svg = (body) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+  const ICONS = {
+    menu: svg('<path d="M1.5 6.2c6-.5 14 .3 21-.1M1.5 12.1c7 .3 14-.4 21 0M1.5 18c6-.3 15 .3 21-.1"/>'),
+    close: svg('<path d="M4.5 4.2 19.4 20M19.6 4 4.3 19.8"/>'),
+    search: svg('<path stroke-width="2.6" d="M10.3 3.4c4 0 6.9 3 6.8 6.9-.1 3.900-3 6.700-6.900 6.700-3.800 0-6.700-3-6.700-6.800 0-3.900 3-6.800 6.800-6.800ZM15.500 15.300l5.300 5.500"/>'),
+    account: svg('<g fill="currentColor" stroke="none"><circle cx="12" cy="6.700" r="4.700"/><path d="M2.700 21.500c.3-5.400 4-8.700 9.300-8.700s9 3.300 9.300 8.700c-6 .5-12.600.4-18.600 0Z"/></g>'),
+    cart: svg('<path fill="currentColor" stroke="none" d="M3.600 11h16.800l-1.300 8.200c-.3 1.700-1.300 2.500-3 2.500H7.900c-1.700 0-2.700-.8-3-2.500L3.600 11Z"/><path d="M2 8.800h20M7 8.500C7.200 4.600 9 2.500 12 2.500s4.800 2.100 5 6"/>'),
+    chevron: svg('<path d="m5 8.700 7 7 7-7"/>'),
+  };
+
+  const STYLE = `
+    :host { display:block; width:100%; position:absolute; left:0; bottom:0; z-index:5; --ink:#424827; --cream:#fcf1d3; --rule:#eacba5; --line:#f1f0ea; --accent:#b4532f;
+      font-family:Jost,"Century Gothic",sans-serif; color:var(--ink); }
+    *,*::before { box-sizing:border-box; }
+    button,input { font:inherit; color:inherit; }
+    button { background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    a { color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent; }
+    ul { list-style:none; margin:0; padding:0; }
+    svg { width:22px; height:22px; display:block; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+
+    .bar { display:flex; align-items:center; height:60px; padding:0 6px; background:#fff; }
+    .icon { position:relative; flex:none; width:44px; height:44px; display:grid; place-items:center; }
+    .brand { flex:1; min-width:0; padding-left:6px; font:600 clamp(15.5px,5.1vw,20px)/1.1 Gelasio,Georgia,serif; white-space:nowrap; }
+    .count { position:absolute; top:3px; right:1px; min-width:17px; height:17px; padding:0 4px; border-radius:9px;
+      background:var(--accent); color:#fff; font-size:11px; line-height:17px; text-align:center; }
+    .count[hidden] { display:none; }
+    @media (max-width:350px) { .brand { padding-left:2px; } .icon { width:40px; } }
+
+    dialog { border:0; padding:0; margin:0; color:inherit; background:#fff; max-width:none; max-height:none; overscroll-behavior:contain; }
+    dialog::backdrop { background:rgba(58,46,40,.62); }
+    .drawer { width:80vw; max-width:400px; height:100vh; height:100dvh; overflow-y:auto; }
+    .drawer[open] { animation:slide .28s ease-out; }
+    @keyframes slide { from { transform:translateX(-100%); } }
+    .drawer .top { padding:8px 6px 18px; }
+
+    .row { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:46px; padding:6px 18px;
+      font-size:15px; line-height:1.25; text-align:left; text-transform:uppercase; }
+    .menu > li { border-bottom:1px solid var(--line); }
+    .row svg { width:15px; height:15px; flex:none; margin-left:12px; transition:transform .2s; }
+    [aria-expanded=true] svg { transform:rotate(180deg); }
+    .accent { color:var(--accent); }
+    .sub { background:var(--cream); padding:0 18px; }
+    .sub[hidden] { display:none; }
+    .sub li + li { border-top:1px solid var(--rule); }
+    .sub a { display:flex; align-items:center; min-height:41px; padding:6px 0; font-size:13.5px; font-weight:500;
+      letter-spacing:.03em; text-transform:uppercase; }
+
+    .search { width:100%; }
+    .field { display:flex; align-items:center; padding:8px 6px 8px 22px;}
+    .field input { flex:1; min-width:0; height:44px; border:0; outline:0; background:none; font-size:17px; }
+    .field input::-webkit-search-cancel-button { display:none; }
+    @media (prefers-reduced-motion:reduce) { .drawer[open] { animation:none; } .row svg { transition:none; } }
+  `;
+
+  const menuHtml = MENU.map((entry, i) => {
+    const accent = entry.accent ? ' accent' : '';
+    if (!entry.items) return `<li><a class="row${accent}" href="${entry.url}">${entry.label}</a></li>`;
+    return `<li>
+      <button class="row${accent}" type="button" aria-expanded="${!!entry.open}" aria-controls="sub-${i}">${entry.label}${ICONS.chevron}</button>
+      <ul class="sub" id="sub-${i}"${entry.open ? '' : ' hidden'}>${entry.items
+        .map((item) => `<li><a href="${item.url}">${item.label}</a></li>`)
+        .join('')}</ul>
+    </li>`;
+  }).join('');
+
+  const TEMPLATE = `<style>${STYLE}</style>
+    <div class="bar">
+      <button class="icon" type="button" data-open="drawer" aria-label="Ouvrir le menu" aria-haspopup="dialog">${ICONS.menu}</button>
+      <a class="brand" href="/">${BRAND}</a>
+      <button class="icon" type="button" data-open="search" aria-label="Rechercher" aria-haspopup="dialog">${ICONS.search}</button>
+      <a class="icon" href="/account/my-account" aria-label="Mon compte">${ICONS.account}</a>
+      <a class="icon" data-cart href="/cart-page" aria-label="Panier">${ICONS.cart}<span class="count" hidden></span></a>
+    </div>
+    <dialog class="drawer" aria-label="Menu">
+      <div class="top"><button class="icon" type="button" data-close aria-label="Fermer le menu">${ICONS.close}</button></div>
+      <nav aria-label="Navigation principale"><ul class="menu">${menuHtml}</ul></nav>
+    </dialog>
+    <dialog class="search" aria-label="Recherche">
+      <form class="field" action="/search" role="search">
+        <input type="search" name="q" required placeholder="Miel de thym, amlou…" aria-label="Rechercher un produit" autocomplete="off" enterkeyhint="search">
+        <button class="icon" type="button" data-close aria-label="Fermer la recherche">${ICONS.close}</button>
+      </form>
+    </dialog>`;
+
+  const NATIVE_CART = '[data-hook="cart-icon-button"]';
+
+  class QhsMobileHeader extends HTMLElement {
+    connectedCallback() {
+      if (this.shadowRoot) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = FONTS;
+      document.head.appendChild(link);
+
+      const root = this.attachShadow({ mode: 'open' });
+      root.innerHTML = TEMPLATE;
+      root.addEventListener('click', (event) => this.onClick(event));
+      root.querySelectorAll('dialog').forEach((dialog) =>
+        dialog.addEventListener('close', () => {
+          document.documentElement.style.overflow = '';
+        })
+      );
+    }
+
+    onClick(event) {
+      const opener = event.target.closest('[data-open]');
+      const toggle = event.target.closest('[aria-expanded]');
+      const dialog = event.target.closest('dialog');
+      if (opener) {
+        document.documentElement.style.overflow = 'hidden';
+        this.shadowRoot.querySelector(`.${opener.dataset.open}`).showModal();
+      } else if (toggle) {
+        const open = toggle.getAttribute('aria-expanded') !== 'true';
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.nextElementSibling.hidden = !open;
+      } else if (event.target.closest('[data-cart]')) {
+        // L'icône Wix d'origine, masquée, ouvre le panier latéral. Sans elle, le lien mène à la page panier.
+        const nativeCart = document.querySelector(NATIVE_CART);
+        if (nativeCart) {
+          event.preventDefault();
+          nativeCart.click();
+        }
+      } else if (dialog && event.target.closest('[data-close], a')) {
+        dialog.close();
+      } else if (dialog && event.target === dialog) {
+        // Un clic sur le voile arrive sur le <dialog> avec des coordonnées hors du panneau.
+        const box = dialog.getBoundingClientRect();
+        if (event.clientX > box.right || event.clientY > box.bottom) dialog.close();
+      }
+    }
+
+    setCount(count) {
+      const badge = this.shadowRoot.querySelector('.count');
+      const text = count > 99 ? '99+' : String(count);
+      if (badge.textContent === text) return;
+      badge.hidden = count < 1;
+      badge.textContent = text;
+      this.shadowRoot
+        .querySelector('[data-cart]')
+        .setAttribute('aria-label', count ? `Panier, ${count} article${count > 1 ? 's' : ''}` : 'Panier');
+    }
+  }
+
+  customElements.define('qhs-mobile-header', QhsMobileHeader);
+
+  const element = document.createElement('qhs-mobile-header');
+
+  function sync() {
+    const header = document.getElementById('SITE_HEADER');
+    if (header && element.parentNode !== header) header.appendChild(element);
+    if (!element.shadowRoot) return;
+    const count = document.querySelector(`${NATIVE_CART} [data-hook="items-count"]`);
+    element.setCount(parseInt(count && count.textContent, 10) || 0);
+  }
+
+  // Ajouter l'élément avant la fin de l'hydratation React de Wix casserait la page.
+  const waitForWix = setInterval(() => {
+    const footer = document.getElementById('SITE_FOOTER');
+    if (!footer || !Object.keys(footer).some((key) => key.startsWith('__reactFiber'))) return;
+    clearInterval(waitForWix);
+    setTimeout(() => {
+      document.documentElement.classList.add('qhs-mh');
+      sync();
+      // Couvre les changements du panier et un éventuel re-rendu de l'en-tête.
+      setInterval(sync, 1000);
+    }, 400);
+  }, 100);
+})();
+</script>
