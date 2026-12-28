@@ -45,9 +45,12 @@
     { label: 'Coffrets cadeaux', url: '/category/coffrets-cadeaux', accent: true },
   ];
 
-  const BRAND = 'Queen’s Hivestore';
+  // Logo de la maison : abeille + nom, sans les marges de l'image.
+  const LOGO =
+    'https://static.wixstatic.com/media/b93c60_c8aff307458f47b5b6f6093ec2ddc15c~mv2.png/v1/crop/x_200,y_804,w_1708,h_272/fill/w_628,h_100,al_c/logo.png';
+  const brand = `<a class="brand" href="/"><img src="${LOGO}" width="628" height="100" alt="Queen’s Hivestore, accueil"></a>`;
   const FONTS =
-    'https://fonts.googleapis.com/css2?family=Gelasio:wght@600&family=Jost:wght@400;500&display=swap';
+    'https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700&display=swap';
 
   const svg = (body) =>
     `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -62,42 +65,44 @@
   };
 
   const STYLE = `
-    :host { display:block; width:100%; position:absolute; left:0; bottom:0; z-index:5; --ink:#333132; --cream:#fcf1d3; --rule:#eacba5; --line:#f1f0ea; --accent:#b4532f;
-      font-family:Jost,"Century Gothic",sans-serif; color:var(--ink); }
+    :host { display:block; width:100%; position:absolute; left:0; bottom:0; z-index:5; --olive:#424827; --ivory:#fbf7ef; --beige:#f3ebdd; --ink:#282936; --honey:#f1aa3c; --line:#e6deca;
+      font-family:Raleway,"Helvetica Neue",Arial,sans-serif; font-weight:500; color:var(--olive); }
     *,*::before { box-sizing:border-box; }
     button,input { font:inherit; color:inherit; }
     button { background:none; border:0; padding:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
     a { color:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent; }
     ul { list-style:none; margin:0; padding:0; }
     svg { width:22px; height:22px; display:block; }
-    :focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+    :focus-visible { outline:2px solid var(--honey); outline-offset:-2px; }
 
-    .bar { display:flex; align-items:center; height:60px; padding:0 6px; background:#fff; }
-    .icon { position:relative; flex:none; width:44px; height:44px; display:grid; place-items:center; }
-    .brand { flex:1; min-width:0; padding-left:6px; font:600 clamp(15px,5vw,20px)/1.1 Gelasio,Georgia,serif; white-space:nowrap; }
+    .bar { display:flex; align-items:center; height:60px; padding:0 4px; background:var(--olive); color:var(--ivory); }
+    .icon { position:relative; flex:none; width:clamp(38px,11.5vw,44px); height:44px; display:grid; place-items:center; }
+    .brand { flex:1; min-width:0; }
+    .brand img { display:block; width:100%; max-width:230px; height:auto; }
+    /* Même teinte dorée que le logo de l'en-tête ordinateur. */
+    .bar .brand img { filter:invert(.681) sepia(.665) saturate(4.952) hue-rotate(95.847deg) brightness(.836) contrast(2.604) saturate(.423) hue-rotate(-75.317deg); }
     .count { position:absolute; top:3px; right:1px; min-width:17px; height:17px; padding:0 4px; border-radius:9px;
-      background:var(--accent); color:#fff; font-size:11px; line-height:17px; text-align:center; }
+      background:var(--honey); color:var(--ink); font-size:11px; font-weight:700; font-variant-numeric:lining-nums; line-height:17px; text-align:center; }
     .count[hidden] { display:none; }
-    @media (max-width:350px) { .brand { padding-left:2px; } .icon { width:40px; } }
 
-    dialog { border:0; padding:0; margin:0; color:inherit; background:#fff; max-width:none; max-height:none; overscroll-behavior:contain; }
-    dialog::backdrop { background:rgba(58,46,40,.62); }
+    dialog { border:0; padding:0; margin:0; color:inherit; background:var(--ivory); max-width:none; max-height:none; overscroll-behavior:contain; }
+    dialog::backdrop { background:rgba(40,41,54,.6); }
     .drawer { width:80vw; max-width:400px; height:100vh; height:100dvh; overflow-y:auto; }
     .drawer[open] { animation:slide .28s ease-out; }
     @keyframes slide { from { transform:translateX(-100%); } }
-    .drawer .top { padding:8px 6px 18px; }
+    .drawer .top { display:flex; align-items:center; gap:4px; padding:8px 18px 14px 6px; }
 
     .row { display:flex; align-items:center; justify-content:space-between; width:100%; min-height:46px; padding:6px 18px;
-      font-size:15px; line-height:1.25; text-align:left; text-transform:uppercase; }
+      font-size:14px; letter-spacing:.04em; line-height:1.25; text-align:left; text-transform:uppercase; }
     .menu > li { border-bottom:1px solid var(--line); }
     .row svg { width:15px; height:15px; flex:none; margin-left:12px; transition:transform .2s; }
     [aria-expanded=true] svg { transform:rotate(180deg); }
-    .accent { color:var(--accent); }
-    .sub { background:var(--cream); padding:0 18px; }
+    .accent { font-weight:700; box-shadow:inset 4px 0 var(--honey); }
+    .sub { background:var(--beige); padding:0 18px; }
     .sub[hidden] { display:none; }
-    .sub li + li { border-top:1px solid var(--rule); }
-    .sub a { display:flex; align-items:center; min-height:41px; padding:6px 0; font-size:13.5px; font-weight:500;
-      letter-spacing:.03em; text-transform:uppercase; }
+    .sub li + li { border-top:1px solid #dccfb4; }
+    .sub a { display:flex; align-items:center; min-height:41px; padding:6px 0; font-size:12.5px; font-weight:600;
+      letter-spacing:.05em; text-transform:uppercase; }
 
     .search { width:100%; }
     .field { display:flex; align-items:center; padding:8px 6px 8px 22px;}
@@ -120,13 +125,13 @@
   const TEMPLATE = `<style>${STYLE}</style>
     <div class="bar">
       <button class="icon" type="button" data-open="drawer" aria-label="Ouvrir le menu" aria-haspopup="dialog">${ICONS.menu}</button>
-      <a class="brand" href="/">${BRAND}</a>
+      ${brand}
       <button class="icon" type="button" data-open="search" aria-label="Rechercher" aria-haspopup="dialog">${ICONS.search}</button>
       <a class="icon" href="/account/my-account" aria-label="Mon compte">${ICONS.account}</a>
       <a class="icon" data-cart href="/cart-page" aria-label="Panier">${ICONS.cart}<span class="count" hidden></span></a>
     </div>
     <dialog class="drawer" aria-label="Menu">
-      <div class="top"><button class="icon" type="button" data-close aria-label="Fermer le menu">${ICONS.close}</button></div>
+      <div class="top"><button class="icon" type="button" data-close aria-label="Fermer le menu">${ICONS.close}</button>${brand}</div>
       <nav aria-label="Navigation principale"><ul class="menu">${menuHtml}</ul></nav>
     </dialog>
     <dialog class="search" aria-label="Recherche">
